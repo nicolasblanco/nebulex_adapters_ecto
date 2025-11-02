@@ -249,7 +249,6 @@ defmodule Nebulex.Adapters.Ecto do
 
   defspan update_counter(meta, key, amount, ttl, default, _opts) do
     %{repo: repo} = meta
-
     {:ok, result} =
       repo.transaction(fn ->
         case get(meta, key, []) do
@@ -257,13 +256,12 @@ defmodule Nebulex.Adapters.Ecto do
             value = int + amount
             put(meta, key, value, ttl, :put, [])
             value
-
           _ ->
-            put(meta, key, default, ttl, :put, [])
-            default
+            value = default + amount
+            put(meta, key, value, ttl, :put, [])
+            value
         end
       end)
-
     result
   end
 
